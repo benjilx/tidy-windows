@@ -14,7 +14,7 @@ public sealed class FolderPage : UserControl
 {
     readonly AppState _state;
     readonly string _name;
-    readonly DockPanel _body = new() { Margin = new(32, 24, 32, 32) };
+    readonly DockPanel _body = new() { Margin = new(32, 24, 32, 0) };
     readonly TextBlock _title, _line = Ui.Text("", "soft");
     readonly Button _tidy;
     readonly StackPanel _actions = new() { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Margin = new(16, 0, 0, 0) };
@@ -22,6 +22,7 @@ public sealed class FolderPage : UserControl
     readonly ContentControl _rest = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     readonly Dictionary<string, (Button Tile, TextBlock Count)> _tiles = [];
     readonly ContentControl _list = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
+    PilesAndList? _both;
     CleanupPlan? _plan;
     string _picked = "";
     bool _busy;
@@ -91,8 +92,7 @@ public sealed class FolderPage : UserControl
         // every folder a file could still go to. One with nothing in it stays hidden, so a file you take
         // out of the Recycle Bin pile always has a folder to show up in
         foreach (var c in Categories.All.Where(c => _plan.Scan.Items.Any(i => i.Category == c))) tiles.Children.Add(Tile(c.FolderName(), new FolderArt(c.ToString(), 52)));
-        DockPanel.SetDock(tiles, Dock.Top);
-        _rest.Content = new DockPanel { Children = { tiles, _list } };
+        _rest.Content = _both = new PilesAndList(tiles, _list);
         Count();
         Pick(_tiles.First(t => t.Value.Tile.IsVisible).Key);
     }
@@ -162,6 +162,7 @@ public sealed class FolderPage : UserControl
         var card = Ui.Card(new DockPanel { Children = { head, line, new ScrollViewer { Content = rows, Padding = new(0, 4) } } });
         // the words on top (38), the line (1), the room around the rows (8), and the card's edge (2)
         _list.Content = new WholeRows(files.Count, 49, card) { VerticalAlignment = VerticalAlignment.Top };
+        _both?.InvalidateMeasure();
     }
 
     Control FileRow(FileItem it, string pile)
@@ -190,7 +191,7 @@ public sealed class FolderPage : UserControl
         var d = Ui.Text(detail, "soft", wrap: true); d.HorizontalAlignment = HorizontalAlignment.Center; d.TextAlignment = TextAlignment.Center; d.MaxWidth = 420;
         var s = Ui.Stack(4, art, t, d);
         s.VerticalAlignment = VerticalAlignment.Center;
-        s.Margin = new(0, 0, 0, 48);
+        s.Margin = new(0, 0, 0, 80);
         return s;
     }
 
@@ -234,7 +235,7 @@ public sealed class FolderPage : UserControl
         foreach (var c in Categories.All)
             if (into.TryGetValue(c.FolderName(), out var n)) piles.Children.Add(Result(c.FolderName(), new FolderArt(c.ToString(), 52), n, Path.Combine(Root, c.FolderName())));
         DockPanel.SetDock(piles, Dock.Top);
-        var body = new DockPanel { Children = { piles } };
+        var body = new DockPanel { Children = { piles }, Margin = new(0, 0, 0, 32) };
         if (r.Problems.Count > 0)
         {
             var title = Ui.Text($"{Fmt.Count(r.Problems.Count, "file")} left alone", "h2");

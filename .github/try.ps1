@@ -25,12 +25,19 @@ function Find($name) {
   $named = New-Object System.Windows.Automation.PropertyCondition $A::NameProperty, $name
   foreach ($w in $A::RootElement.FindAll('Children', $mine)) { $x = $w.FindFirst('Descendants', $named); if ($x) { return $x } }
 }
+# the button or switch with that name, not the words beside it
+function Control($name) {
+  $mine = New-Object System.Windows.Automation.PropertyCondition $A::ProcessIdProperty, $script:p.Id
+  $named = New-Object System.Windows.Automation.PropertyCondition $A::NameProperty, $name
+  foreach ($w in $A::RootElement.FindAll('Children', $mine)) { foreach ($x in $w.FindAll('Descendants', $named)) {
+    $pat = $null
+    if ($x.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$pat) -or $x.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$pat)) { return $pat }
+  } }
+}
 function Press($name) {
-  if (-not (Until 10 { Find $name })) { Look "missing-$($name -replace '\W', '-')"; throw "There is no '$name' to press" }
-  $x = Find $name; $pat = $null
-  if ($x.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$pat)) { $pat.Invoke() }
-  elseif ($x.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$pat)) { $pat.Toggle() }
-  else { throw "'$name' cannot be pressed" }
+  if (-not (Until 10 { Control $name })) { Look "missing-$($name -replace '\W', '-')"; throw "There is no '$name' to press" }
+  $pat = Control $name
+  if ($pat -is [System.Windows.Automation.TogglePattern]) { $pat.Toggle() } else { $pat.Invoke() }
   Start-Sleep -Milliseconds 700
 }
 function Put($path, $body, $days = 3) {

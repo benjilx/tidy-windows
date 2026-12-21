@@ -1,15 +1,18 @@
-# Builds Tidy on a real Windows PC, checks it there, opens it, and keeps the app and a picture of it.
+# Checks Tidy on a real Windows PC, uses it there like a person, and keeps the app, the Store package, and pictures.
 name: Windows
 on: [push, workflow_dispatch]
 permissions:
   contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: 1
   DOTNET_NOLOGO: 1
 jobs:
-  tidy:
+  parts:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -22,11 +25,19 @@ jobs:
       - name: The screens
         if: always()
         run: dotnet run --project src/Tidy -f net10.0 -- pictures
-      - name: The app
+      - uses: actions/upload-artifact@v4
         if: always()
+        with: { name: Screens, path: pictures }
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - name: The app
         run: dotnet publish src/Tidy -c Release -f net10.0-windows10.0.19041.0 -r win-x64 -o app
       - name: Use it like a person
-        if: always()
         shell: pwsh
         run: .github/try.ps1 -App app/Tidy.exe -Pictures on-windows
       - name: The Store package
@@ -42,5 +53,4 @@ jobs:
           path: |
             app/Tidy.exe
             store/Tidy.msix
-            pictures
             on-windows

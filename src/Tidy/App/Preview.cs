@@ -167,7 +167,10 @@ static class Preview
             w.Show();
             await Page(w).Work;
             await Shot(w, $"{t}-8b-laptop");
-            Check("fits a small laptop", w.Width <= 911 && w.Height + 32 <= 480 && Box(w, "Obsidian-1.7.7.exe").TranslatePoint(new(0, 20), w)!.Value.Y < w.Height);
+            Check("fits a small laptop", w.Width <= 911 && w.Height + 32 <= 480);
+            Check("and its list still shows three whole rows", Find<WholeRows>(w, _ => true) is { } l && l.Bounds.Height >= 49 + 3 * WholeRows.RowHeight);
+            Find<PilesAndList>(w, _ => true).Child!.SetValue(ScrollViewer.OffsetProperty, new(0, 9999));
+            await Shot(w, $"{t}-8c-laptop-scrolled");
             w.Close();
 
             // an empty folder, one with a problem, and the notes in the corner

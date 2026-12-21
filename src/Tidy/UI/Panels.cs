@@ -44,6 +44,9 @@ sealed class WholeRows : Decorator
     readonly int _rows;
     readonly double _around;
 
+    /// The height of its first few rows, which is as small as a list should ever get.
+    public double Least => _around + Math.Min(_rows, 3) * RowHeight;
+
     /// around: everything in the card that isn't a row.
     public WholeRows(int rows, double around, Control child) => (_rows, _around, Child) = (rows, around, child);
 
@@ -53,5 +56,32 @@ sealed class WholeRows : Decorator
         var h = Math.Min(room.Height, _around + Math.Min(_rows, fit) * RowHeight);
         Child!.Measure(new(room.Width, h));
         return new(Child.DesiredSize.Width, h);
+    }
+}
+
+/// The piles on top and the list under them. On a small screen, where that would leave the list only a
+/// row or two, the whole page scrolls instead of squeezing it.
+sealed class PilesAndList : Decorator
+{
+    public const double Edge = 32;
+    readonly Control _piles;
+    readonly ContentControl _list;
+    readonly DockPanel _all;
+
+    public PilesAndList(Control piles, ContentControl list)
+    {
+        (_piles, _list) = (piles, list);
+        DockPanel.SetDock(piles, Dock.Top);
+        // the scroll bar belongs at the window's edge, not on top of the list
+        _all = new DockPanel { Children = { piles, list }, Margin = new(0, 0, Edge, Edge) };
+        Margin = new(0, 0, -Edge, 0);
+        Child = new ScrollViewer { Content = _all };
+    }
+
+    protected override Size MeasureOverride(Size room)
+    {
+        _piles.Measure(new(room.Width - Edge, double.PositiveInfinity));
+        _all.Height = Math.Max(room.Height - Edge, _piles.DesiredSize.Height + ((_list.Content as WholeRows)?.Least ?? 0));
+        return base.MeasureOverride(room);
     }
 }

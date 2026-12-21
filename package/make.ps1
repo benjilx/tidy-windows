@@ -28,8 +28,8 @@ if (-not $Try) { return }
 $signed = Join-Path (Resolve-Path $Out) 'Tidy-try.msix'
 Copy-Item $package $signed
 $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=Tidy Test' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
-Export-Certificate $cert "$box/try.cer" | Out-Null
-Import-Certificate "$box/try.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+Export-Certificate -Cert $cert -FilePath "$box/try.cer" | Out-Null
+Import-Certificate -FilePath "$box/try.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 & "$kit\signtool.exe" sign /fd SHA256 /sha1 $cert.Thumbprint $signed | Out-Null
 Add-AppxPackage $signed
 Remove-Item $signed
