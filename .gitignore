@@ -1,0 +1,7 @@
+artifacts/
+bin/
+obj/
+.DS_Store
+out/
+*.pdb
+pictures/

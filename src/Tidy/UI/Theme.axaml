@@ -1,0 +1,121 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <Color x:Key="WindowColor">#F3F3F3</Color>
+          <SolidColorBrush x:Key="Window" Color="#F3F3F3"/>
+          <SolidColorBrush x:Key="Side" Color="#EBEBEC"/>
+          <SolidColorBrush x:Key="Card" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="Edge" Color="#14000000"/>
+          <SolidColorBrush x:Key="Line" Color="#0F000000"/>
+          <SolidColorBrush x:Key="Ink" Color="#1B1B1B"/>
+          <SolidColorBrush x:Key="Soft" Color="#5F5F5F"/>
+          <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#5F5F5F"/>
+          <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#5F5F5F"/>
+          <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#5F5F5F"/>
+          <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#5F5F5F"/>
+          <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#5F5F5F"/>
+          <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#5F5F5F"/>
+          <SolidColorBrush x:Key="Hover" Color="#0C000000"/>
+          <SolidColorBrush x:Key="Press" Color="#16000000"/>
+          <SolidColorBrush x:Key="Picked" Color="#14000000"/>
+          <SolidColorBrush x:Key="Accent" Color="#0070E0"/>
+          <SolidColorBrush x:Key="AccentHover" Color="#0A7BEC"/>
+          <SolidColorBrush x:Key="AccentPress" Color="#0064C8"/>
+          <SolidColorBrush x:Key="PickedEdge" Color="#0A84FF"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <Color x:Key="WindowColor">#202020</Color>
+          <SolidColorBrush x:Key="Window" Color="#202020"/>
+          <SolidColorBrush x:Key="Side" Color="#191919"/>
+          <SolidColorBrush x:Key="Card" Color="#2B2B2B"/>
+          <SolidColorBrush x:Key="Edge" Color="#14FFFFFF"/>
+          <SolidColorBrush x:Key="Line" Color="#12FFFFFF"/>
+          <SolidColorBrush x:Key="Ink" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="Soft" Color="#B4B4B4"/>
+          <SolidColorBrush x:Key="TextControlBackground" Color="#1C1C1C"/>
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#1C1C1C"/>
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1C1C1C"/>
+          <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#B4B4B4"/>
+          <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#B4B4B4"/>
+          <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#B4B4B4"/>
+          <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#B4B4B4"/>
+          <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#B4B4B4"/>
+          <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#B4B4B4"/>
+          <SolidColorBrush x:Key="Hover" Color="#10FFFFFF"/>
+          <SolidColorBrush x:Key="Press" Color="#1AFFFFFF"/>
+          <SolidColorBrush x:Key="Picked" Color="#16FFFFFF"/>
+          <SolidColorBrush x:Key="Accent" Color="#0A76E8"/>
+          <SolidColorBrush x:Key="AccentHover" Color="#1D86F5"/>
+          <SolidColorBrush x:Key="AccentPress" Color="#0668CE"/>
+          <SolidColorBrush x:Key="PickedEdge" Color="#0A84FF"/>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource Window}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource TidyFont}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+  </Style>
+
+  <Style Selector="TextBlock.h1"><Setter Property="FontSize" Value="28"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="LineHeight" Value="36"/></Style>
+  <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="LineHeight" Value="20"/></Style>
+  <Style Selector="TextBlock.strong"><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style Selector="TextBlock.small"><Setter Property="FontSize" Value="12"/><Setter Property="LineHeight" Value="16"/></Style>
+  <Style Selector="TextBlock.soft"><Setter Property="Foreground" Value="{DynamicResource Soft}"/></Style>
+
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="8"/>
+  </Style>
+  <Style Selector="Border.line"><Setter Property="Height" Value="1"/><Setter Property="Background" Value="{DynamicResource Line}"/></Style>
+
+  <!-- Buttons: 32 high, 4 round, as Windows 11 draws them -->
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="Padding" Value="14,0"/>
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource Hover}"/><Setter Property="BorderBrush" Value="{DynamicResource Edge}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource Press}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+  <Style Selector="Button:pressed"><Setter Property="RenderTransform" Value="none"/></Style>
+
+  <Style Selector="Button.main"><Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="18,0"/></Style>
+  <Style Selector="Button.main:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource AccentHover}"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="Transparent"/></Style>
+  <Style Selector="Button.main:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource AccentPress}"/><Setter Property="Foreground" Value="White"/></Style>
+  <Style Selector="Button.main:disabled /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource Press}"/><Setter Property="Foreground" Value="{DynamicResource Soft}"/><Setter Property="BorderBrush" Value="Transparent"/></Style>
+
+  <Style Selector="Button.quiet"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Soft}"/><Setter Property="Padding" Value="0"/></Style>
+  <Style Selector="Button.quiet:pointerover /template/ ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="Transparent"/></Style>
+  <Style Selector="Button.quiet:pressed /template/ ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+
+  <!-- The list on the left -->
+  <Style Selector="Button.nav"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Height" Value="36"/><Setter Property="Padding" Value="12,0"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style>
+  <Style Selector="Button.nav.on"><Setter Property="Background" Value="{DynamicResource Picked}"/></Style>
+
+  <!-- A folder you can look inside -->
+  <Style Selector="Button.tile"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="BorderThickness" Value="1.5"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="0"/><Setter Property="VerticalContentAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style>
+  <Style Selector="Button.tile:pointerover /template/ ContentPresenter"><Setter Property="BorderBrush" Value="Transparent"/></Style>
+  <Style Selector="Button.tile.on"><Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="BorderBrush" Value="{DynamicResource PickedEdge}"/></Style>
+  <Style Selector="Button.tile.on:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="BorderBrush" Value="{DynamicResource PickedEdge}"/></Style>
+
+  <Style Selector="ToggleSwitch"><Setter Property="OnContent" Value=""/><Setter Property="OffContent" Value=""/><Setter Property="MinWidth" Value="0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style Selector="ComboBox"><Setter Property="BorderBrush" Value="{DynamicResource Edge}"/><Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="CornerRadius" Value="4"/></Style>
+  <Style Selector="TextBox"><Setter Property="CornerRadius" Value="4"/><Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/><Setter Property="SelectionForegroundBrush" Value="White"/></Style>
+  <Style Selector="CheckBox"><Setter Property="MinWidth" Value="0"/><Setter Property="MinHeight" Value="0"/><Setter Property="Padding" Value="0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+</Styles>

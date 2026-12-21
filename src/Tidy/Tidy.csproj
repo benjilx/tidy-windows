@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The Windows one is the real app. net10.0 runs on a Mac too, for looking at the screens. -->
+    <TargetFrameworks>net10.0;net10.0-windows10.0.19041.0</TargetFrameworks>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Tidy</AssemblyName>
+    <RootNamespace>Tidy</RootNamespace>
+    <Product>Tidy</Product>
+    <AssemblyTitle>Tidy</AssemblyTitle>
+    <Company>Ben Gordon</Company>
+    <ApplicationIcon>Assets/Tidy.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'"><DefineConstants>$(DefineConstants);PREVIEW</DefineConstants></PropertyGroup>
+  <!-- One file to download, with everything it needs inside. Not trimmed: the Recycle Bin and the text reader need all of it -->
+  <PropertyGroup Condition="'$(TargetFramework)' != 'net10.0'">
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained Condition="'$(RuntimeIdentifier)' != ''">true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <ProjectReference Include="../Tidy.Core/Tidy.Core.csproj" />
+  </ItemGroup>
+</Project>

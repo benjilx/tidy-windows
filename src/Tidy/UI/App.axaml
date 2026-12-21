@@ -1,0 +1,14 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Tidy.UI.TidyApplication" Name="Tidy" RequestedThemeVariant="Default">
+  <Application.Resources>
+    <FontFamily x:Key="TidyFont">Segoe UI Variable Text, Segoe UI Variable, Segoe UI, Inter, fonts:Inter#Inter</FontFamily>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#0070E0"/>
+        <ColorPaletteResources x:Key="Dark" Accent="#0A84FF"/>
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Tidy/UI/Theme.axaml"/>
+  </Application.Styles>
+</Application>
