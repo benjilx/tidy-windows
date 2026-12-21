@@ -26,7 +26,7 @@ public partial class TidyApplication : Application
             MakeTray(state);
             Instance.Shown += () => Dispatcher.UIThread.Post(ShowWindow);
             state.Run();
-            if (life.Args?.Contains("--quiet") != true) ShowWindow();
+            if (life.Args?.Contains("--quiet") != true && !Platform.Shell.StartedByWindows) ShowWindow();
         }
         base.OnFrameworkInitializationCompleted();
     }

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -27,6 +28,7 @@ public sealed class MainWindow : Window
         Title = "Tidy";
         (Width, Height, MinWidth, MinHeight) = (1020, 720, 880, 600);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        if (Screens.Primary is { } s) Fit(s.WorkingArea.Size.ToSize(s.Scaling));
         Icon = new WindowIcon(AssetLoader.Open(new("avares://Tidy/Assets/Tidy.ico")));
 
         var top = new StackPanel { Children = { _places } };
@@ -49,9 +51,19 @@ public sealed class MainWindow : Window
         if (state.Settings.Welcomed) ShowFolder(state.Places.Downloads); else ShowWelcome();
     }
 
+    /// A small laptop, or a big text size, leaves less room than Tidy would like. The title bar and the
+    /// edges always stay on the screen.
+    public void Fit(Size screen)
+    {
+        double w = screen.Width - 32, h = screen.Height - 56;
+        (MinWidth, MinHeight) = (Math.Min(880, w), Math.Min(600, h));
+        (Width, Height) = (Math.Min(1020, w), Math.Min(720, h));
+    }
+
     void AddNav(Panel to, string icon, string name, Action go)
     {
         var b = Ui.Wire(new Button { Content = Ui.Row(12, new Icon(icon, 18) { VerticalAlignment = VerticalAlignment.Center }, Centered(Ui.Text(name))) }, go, "nav");
+        AutomationProperties.SetName(b, name);
         _nav[name] = b;
         to.Children.Add(b);
     }

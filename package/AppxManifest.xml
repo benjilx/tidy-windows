@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Name, Publisher, and PublisherDisplayName are stand-ins until the Microsoft developer account gives the real ones. make.ps1 fills in the version. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="BenGordon.Tidy" Publisher="CN=Tidy Test" Version="0.0.0.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Tidy</DisplayName>
+    <PublisherDisplayName>Ben Gordon</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources><Resource Language="en-us" /></Resources>
+  <Applications>
+    <Application Id="Tidy" Executable="Tidy.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Tidy" Description="Sorts your Desktop and Downloads into folders in one click." BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- Off until you switch on "Start with Windows" -->
+        <desktop:Extension Category="windows.startupTask" Executable="Tidy.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="Tidy" Enabled="false" DisplayName="Tidy" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
+</Package>

@@ -66,6 +66,14 @@ public sealed class SettingsPage : UserControl
     {
         var wait = new ComboBox { ItemsSource = Waits.Select(w => w.Name).ToList(), SelectedIndex = Math.Max(0, Array.FindIndex(Waits, w => w.Seconds == state.Settings.SortAfterSeconds)), MinWidth = 140 };
         wait.SelectionChanged += (_, _) => state.Change(state.Settings with { SortAfterSeconds = Waits[Math.Max(0, wait.SelectedIndex)].Seconds });
+        ToggleSwitch start = null!;
+        start = Ui.Switch(Platform.Shell.StartsWithWindows, on =>
+        {
+            Platform.Shell.StartsWithWindows = on;
+            if (Platform.Shell.StartsWithWindows == on) return;
+            start.IsChecked = !on;
+            NoticeWindow.Say(state, new("Windows kept this off", Detail: "It was switched off in Task Manager. You can switch it back on there, under Startup apps."));
+        });
         var version = typeof(SettingsPage).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0];
 
         var body = Ui.Stack(8,
@@ -74,7 +82,7 @@ public sealed class SettingsPage : UserControl
             Ui.Rows([.. Switches.All(state), Ui.Setting("Recent", "Sort after", "How long a finished download stays put first", wait)]),
             Head("Tidy"),
             Ui.Rows(
-                Ui.Setting(null, "Start with Windows", "Waits quietly beside the clock", Ui.Switch(Platform.Shell.StartsWithWindows, on => Platform.Shell.StartsWithWindows = on)),
+                Ui.Setting(null, "Start with Windows", "Waits quietly beside the clock", start),
                 Ui.Setting(null, "Say what it did", "A small note in the corner, with Undo", Ui.Switch(state.Settings.ShowNotices, on => state.Change(state.Settings with { ShowNotices = on })))),
             Head("Folders"),
             Ui.Rows(Place("Desktop", state.Places.Desktop), Place("Downloads", state.Places.Downloads), Place("Screenshots", state.Places.Screenshots)),

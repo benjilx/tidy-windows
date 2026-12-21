@@ -25,26 +25,22 @@ jobs:
       - name: The app
         if: always()
         run: dotnet publish src/Tidy -c Release -f net10.0-windows10.0.19041.0 -r win-x64 -o app
-      - name: Open it
+      - name: Use it like a person
+        if: always()
+        shell: pwsh
+        run: .github/try.ps1 -App app/Tidy.exe -Pictures on-windows
+      - name: The Store package
         if: always()
         shell: pwsh
         run: |
-          $p = Start-Process app/Tidy.exe -PassThru
-          foreach ($i in 1..40) { Start-Sleep -Milliseconds 500; $p.Refresh(); if ($p.HasExited -or $p.MainWindowHandle -ne 0) { break } }
-          Start-Sleep 2
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
-          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-          $i.Save("$PWD/pictures/on-windows.png")
-          if ($p.HasExited) { throw "Tidy closed by itself with code $($p.ExitCode)" }
-          if ($p.MainWindowHandle -eq 0) { throw "Tidy never showed a window" }
-          "Window: $($p.MainWindowTitle), $([math]::Round($p.WorkingSet64 / 1MB)) MB of memory"
-          Stop-Process $p
+          package/make.ps1 -App app -Out store -Try
+          .github/look.ps1 on-windows/from-the-store-package.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Tidy
           path: |
             app/Tidy.exe
+            store/Tidy.msix
             pictures
+            on-windows
