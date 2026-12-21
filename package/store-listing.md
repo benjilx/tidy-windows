@@ -1,14 +1,30 @@
-# Microsoft Store listing (draft)
+# Microsoft Store: what goes in each box
 
-Nothing here is submitted. Ben opens the account, reserves the name, and presses Submit.
+Nothing here is submitted. Ben presses Submit.
 
-## Listing
+## Pricing and availability
 
-**Name:** Tidy. If it's taken: Tidy for Windows.
+All markets, public, as soon as it passes. Price: Free. No trial.
 
-**Short description:** Sorts your Desktop and Downloads into folders in one click.
+## Properties
 
-**Description:**
+- **Category:** Utilities & tools
+- **Does it collect or send personal information?** No
+- **Privacy policy:** https://tidy.here/privacy
+- **Website:** https://tidy.here
+- **Support:** hello@hotkeylabs.com
+
+## Age ratings
+
+Utility app. No to every question: no violence, no gambling, no chat, no sharing, no purchases, no web browsing.
+
+## Packages
+
+`Tidy.msix`. Windows 10 (version 2004) and later, desktop, 64-bit.
+
+## Store listing, English (United States)
+
+**Description**
 
 Tidy sorts your Desktop, your Downloads, or any folder you pick. You see where every file is going first, and you can uncheck anything you want to leave alone.
 
@@ -16,31 +32,49 @@ Duplicates, installers for apps you already have, zips you already unzipped, and
 
 Switch these on, and Tidy keeps going by itself:
 
-- Name screenshots from the words in them
-- Give downloads like "document (3)" a real name
-- Sort new downloads into folders
+• Name screenshots from the words in them
+• Give downloads like "document (3)" a real name
+• Sort new downloads into folders
 
 Everything runs on your PC. There's no account, nothing is uploaded, and nothing is ever deleted for good. Tidy is free.
 
-**What's new:** The first version for Windows.
+**What's new:** leave empty for the first version.
+
+**Product features**, one per box
+
+- Sort your Desktop, Downloads, or any folder in one click
+- See where every file is going before anything moves
+- Clear duplicates, old installers, and unfinished downloads
+- Name screenshots from the words in them
+- Give downloads a real name
+- Sort new downloads as they arrive
+- Undo anything
+- Runs on your PC, with no account
+
+**Short description:** Sorts your Desktop and Downloads into folders in one click. Names screenshots, clears duplicates, and undoes anything.
 
 **Search terms:** tidy, downloads, organize files, desktop, duplicates, screenshots, rename
 
-**Category:** Utilities & tools. **Price:** Free. **Website:** https://tidy.here
+**Copyright:** © 2026 Ben Gordon
 
-## Why it needs full trust
+**Pictures**, from `package/pictures`, in this order, with their captions
 
-Tidy is a desktop app. It moves and renames files in the folders the person picks, and puts files in the Recycle Bin.
+1. `1-look-first.png` See where everything is going before you tidy.
+2. `2-tidied.png` One click, and Downloads are tidy.
+3. `3-names-screenshots.png` Screenshots get a name from the words in them.
+4. `4-on-its-own.png` Switch these on, and Tidy keeps going by itself.
+5. `5-undo-anything.png` Undo puts files back, with their old names.
+6. `6-dark.png` Matches your PC in dark mode.
 
-## Privacy page
+**Store logo, 300 x 300:** `logo-300.png`
 
-The Store asks desktop apps for one. tidy.here/privacy.html only talks about the Mac, so it needs this first:
+## Submission options
 
-> **On Windows.** Tidy reads the files in the folders you tidy: their names, sizes, dates, and contents. The words in screenshots and downloads are read with the text reader built into Windows. It looks at Windows' list of installed apps, to spot installers you no longer need, and at the site a download came from, to name it. All of this happens on your PC, and none of it is sent anywhere. Tidy never goes online; updates come from the Microsoft Store. Its undo history and settings stay on your PC.
+**Why it needs runFullTrust:** Tidy is a desktop app that sorts files. It needs full trust to move and rename files in the folders the person picks, to put files in the Recycle Bin and bring them back when they press Undo, and to read the list of installed apps so it can spot installers they no longer need. It never goes online.
+
+**Notes for the people testing it:** No account or setup is needed. Open Tidy, press "Look at Downloads", then "Tidy Downloads". Press "Undo" to put everything back. The three automatic switches are off until you turn them on.
 
 ## Before submitting
 
-- [ ] Put the real Name, Publisher, and PublisherDisplayName from the account into `AppxManifest.xml`
-- [ ] Add the Windows part to the privacy page
-- [ ] Pictures at the size the Store asks for
-- [ ] Answer the age rating questions
+- [ ] Real Name, Publisher, and PublisherDisplayName in `AppxManifest.xml`
+- [ ] `privacy.html` live on tidy.here, after the Mac's 1.5.0 is out
