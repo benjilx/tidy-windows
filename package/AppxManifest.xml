@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Name, Publisher, and PublisherDisplayName are stand-ins until the Microsoft developer account gives the real ones. make.ps1 fills in the version. -->
+<!-- Name, Publisher, PublisherDisplayName, and Properties/DisplayName come from Partner Center and have to match it exactly. make.ps1 fills in the version. -->
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          IgnorableNamespaces="uap desktop rescap">
-  <Identity Name="BenGordon.Tidy" Publisher="CN=Tidy Test" Version="0.0.0.0" ProcessorArchitecture="x64" />
+  <Identity Name="BenjaminGordon.TidyHere" Publisher="CN=A19847E9-F958-470F-9B46-E87B5F3A44A7" Version="0.0.0.0" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Tidy</DisplayName>
-    <PublisherDisplayName>Ben Gordon</PublisherDisplayName>
+    <DisplayName>Tidy Here</DisplayName>
+    <PublisherDisplayName>Benjamin Gordon</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies>

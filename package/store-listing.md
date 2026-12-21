@@ -1,6 +1,6 @@
 # Microsoft Store: what goes in each box
 
-Nothing here is submitted. Ben presses Submit.
+The Store name is Tidy Here ("Tidy" was taken). Inside, the app is still Tidy. Nothing here is submitted. Ben presses Submit.
 
 ## Pricing and availability
 
@@ -76,5 +76,5 @@ Everything runs on your PC. There's no account, nothing is uploaded, and nothing
 
 ## Before submitting
 
-- [ ] Real Name, Publisher, and PublisherDisplayName in `AppxManifest.xml`
+- [x] Real Name, Publisher, and PublisherDisplayName in `AppxManifest.xml`
 - [ ] `privacy.html` live on tidy.here, after the Mac's 1.5.0 is out
