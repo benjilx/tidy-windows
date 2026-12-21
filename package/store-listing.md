@@ -71,11 +71,12 @@ Everything runs on your PC. There's no account, nothing is uploaded, and nothing
 
 ## Submission options
 
-**Why it needs runFullTrust:** Tidy is a desktop app that sorts files. It needs full trust to move and rename files in the folders the person picks, to put files in the Recycle Bin and bring them back when they press Undo, and to read the list of installed apps so it can spot installers they no longer need. It never goes online.
+**Why it needs runFullTrust:** Tidy is a .NET desktop app that sorts files. It needs full trust to move and rename files in the folders the person picks, to put files in the Recycle Bin and bring them back when they press Undo, to notice new downloads and screenshots when the person switches that on, and to read the list of installed apps so it can spot installers they no longer need. It never goes online.
 
 **Notes for the people testing it** (on the Additional Testing Information page): No account or setup is needed. Open Tidy, press "Look at Downloads", then "Tidy Downloads". Press "Undo" to put everything back. The three automatic switches are off until you turn them on.
 
 ## Before submitting
 
 - [x] Real Name, Publisher, and PublisherDisplayName in `AppxManifest.xml`
+- [x] Every section filled in and saved in Partner Center, package 1.0.0.0 uploaded
 - [ ] `privacy.html` live on tidy.here, after the Mac's 1.5.0 is out
