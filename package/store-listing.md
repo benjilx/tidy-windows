@@ -8,19 +8,20 @@ All markets, public, as soon as it passes. Price: Free. No trial.
 
 ## Properties
 
-- **Category:** Utilities & tools
-- **Does it collect or send personal information?** No
+- **Category:** Utilities + tools, File managers
+- **Does it access, collect, or send personal information?** Yes. Microsoft counts reading documents and screenshots, even when nothing leaves the PC.
 - **Privacy policy:** https://tidy.here/privacy
 - **Website:** https://tidy.here
-- **Support:** hello@hotkeylabs.com
+- **Support:** hello@hotkeylabs.com. Phone and address stay empty, they would show on the Store page.
+- **Declarations:** only "can install to alternate drives". OneDrive backup of Tidy's data is off, to match the privacy page.
 
 ## Age ratings
 
-Utility app. No to every question: no violence, no gambling, no chat, no sharing, no purchases, no web browsing.
+All Other App Types. No to every question. Rated 3+, Everyone. Ben ticks the IARC terms himself.
 
 ## Packages
 
-`Tidy.msix`. Windows 10 (version 2004) and later, desktop, 64-bit.
+`out/Tidy.msix`, from the Windows run. Only Windows 10/11 Desktop ticked. Windows 10 (version 2004) and later, desktop, 64-bit.
 
 ## Store listing, English (United States)
 
@@ -72,7 +73,7 @@ Everything runs on your PC. There's no account, nothing is uploaded, and nothing
 
 **Why it needs runFullTrust:** Tidy is a desktop app that sorts files. It needs full trust to move and rename files in the folders the person picks, to put files in the Recycle Bin and bring them back when they press Undo, and to read the list of installed apps so it can spot installers they no longer need. It never goes online.
 
-**Notes for the people testing it:** No account or setup is needed. Open Tidy, press "Look at Downloads", then "Tidy Downloads". Press "Undo" to put everything back. The three automatic switches are off until you turn them on.
+**Notes for the people testing it** (on the Additional Testing Information page): No account or setup is needed. Open Tidy, press "Look at Downloads", then "Tidy Downloads". Press "Undo" to put everything back. The three automatic switches are off until you turn them on.
 
 ## Before submitting
 
