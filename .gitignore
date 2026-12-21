@@ -2,6 +2,6 @@ artifacts/
 bin/
 obj/
 .DS_Store
-out/
+/out/
 *.pdb
-pictures/
+/pictures/
