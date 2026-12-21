@@ -79,4 +79,4 @@ Everything runs on your PC. There's no account, nothing is uploaded, and nothing
 
 - [x] Real Name, Publisher, and PublisherDisplayName in `AppxManifest.xml`
 - [x] Every section filled in and saved in Partner Center, package 1.0.0.0 uploaded
-- [ ] `privacy.html` live on tidy.here, after the Mac's 1.5.0 is out
+- [x] `privacy.html` live on tidy.here (Dec 20)
