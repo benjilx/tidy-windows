@@ -89,6 +89,8 @@ static class Preview
     }
 
     static FolderPage Page(Window w) => Find<FolderPage>(w, _ => true);
+    /// The page's work is done and its new screen is drawn, however slow this computer is.
+    static async Task Settled(Window w) { await Page(w).Work; await Task.Delay(30); Dispatcher.UIThread.RunJobs(); }
 
     static async Task All(ThemeVariant[] themes)
     {
@@ -110,7 +112,7 @@ static class Preview
             var before = Snapshot(s.Places.Downloads);
             w = new MainWindow(s);
             w.Show();
-            await Page(w).Work;
+            await Settled(w);
             await Shot(w, $"{t}-2-downloads");
             await Click(w, Named(w, "Documents"));
             await Shot(w, $"{t}-3-documents");
@@ -130,7 +132,7 @@ static class Preview
             Check("checking it again puts it back", Says(w, "5 of 6") && !Says(w, "Other"));
 
             await Click(w, Named(w, "Tidy Downloads"));
-            await Page(w).Work;
+            await Settled(w);
             await Shot(w, $"{t}-4-done");
             var d = s.Places.Downloads;
             Check("it says Downloads are tidy", Says(w, "Downloads are tidy") && !Says(w, "Downloads is"));
@@ -153,11 +155,11 @@ static class Preview
             s.Change(s.Settings with { NameScreenshots = false });
 
             await Click(w, Named(w, "Desktop"));
-            await Page(w).Work;
+            await Settled(w);
             await Shot(w, $"{t}-7-desktop");
             (w.Width, w.Height) = (w.MinWidth, w.MinHeight);
             await Click(w, Named(w, "Downloads"));
-            await Page(w).Work;
+            await Settled(w);
             await Shot(w, $"{t}-8-smallest");
             w.Close();
 
@@ -165,7 +167,7 @@ static class Preview
             w = new MainWindow(s);
             w.Fit(new(911, 480));
             w.Show();
-            await Page(w).Work;
+            await Settled(w);
             await Shot(w, $"{t}-8b-laptop");
             Check("fits a small laptop", w.Width <= 911 && w.Height + 32 <= 480);
             Check("and its list still shows three whole rows", Find<WholeRows>(w, _ => true) is { } l && l.Bounds.Height >= 49 + 3 * WholeRows.RowHeight);
@@ -176,15 +178,15 @@ static class Preview
             // the page's own Undo, then looking at the same folder again and again
             w = new MainWindow(s);
             w.Show();
-            await Page(w).Work;
+            await Settled(w);
             before = Snapshot(d);
             await Click(w, Named(w, "Tidy Downloads"));
-            await Page(w).Work;
+            await Settled(w);
             await Click(w, Named(w, "Undo"));
-            await Page(w).Work;
+            await Settled(w);
             Check("Undo on the page puts everything back too", before.SequenceEqual(Snapshot(d)));
             Check("and shows the files again", Says(w, "20 files to sort") && Says(w, "Obsidian-1.7.7.exe") && !Says(w, "Looking") && !Says(w, "are tidy"));
-            for (var i = 0; i < 2; i++) { await Click(w, Named(w, "Downloads")); await Page(w).Work; }
+            for (var i = 0; i < 2; i++) { await Click(w, Named(w, "Downloads")); await Settled(w); }
             Check("so does clicking Downloads again", Says(w, "20 files to sort") && Says(w, "Obsidian-1.7.7.exe") && !Says(w, "Looking"));
             await Shot(w, $"{t}-8d-looked-again");
             w.Close();
@@ -195,7 +197,7 @@ static class Preview
             foreach (var f in Directory.GetFiles(s.Places.Downloads)) File.Delete(f);
             w = new MainWindow(s);
             w.Show();
-            await Page(w).Work;
+            await Settled(w);
             await Shot(w, $"{t}-9-empty");
             w.Close();
 
