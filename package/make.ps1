@@ -1,7 +1,8 @@
 # Makes the Microsoft Store package from a published Tidy.exe. Windows only: it needs the Windows SDK.
 #   package/make.ps1 -App app -Out out          the package for the Store, which signs it
-#   package/make.ps1 -App app -Out out -Try     signs it with a throwaway certificate, installs it, and opens it (test PCs only)
-param([string]$App, [string]$Out, [switch]$Try)
+#   package/make.ps1 -App app -Out out -Try     signs a copy with a throwaway certificate, installs it, and opens it (test PCs only)
+#   ... -Try -Certify                           and runs the checks Microsoft runs before it lets an app in (a few minutes)
+param([string]$App, [string]$Out, [switch]$Try, [switch]$Certify)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $kit = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64" | Where-Object { Test-Path "$_\makeappx.exe" } | Sort-Object { [version]$_.Parent.Name } | Select-Object -Last 1
@@ -12,6 +13,7 @@ New-Item -ItemType Directory $box, $Out -Force | Out-Null
 Copy-Item "$App/Tidy.exe" $box
 Copy-Item "$PSScriptRoot/Assets" $box -Recurse
 $version = [version](Get-Item "$App/Tidy.exe").VersionInfo.FileVersion
+if ($version.Major -lt 1) { throw "The Store won't take version $version. It has to start with 1 or more" }
 $text = (Get-Content "$PSScriptRoot/AppxManifest.xml" -Raw).Replace('Version="0.0.0.0"', "Version=""$($version.Major).$($version.Minor).$([Math]::Max(0, $version.Build)).0""")
 Set-Content "$box/AppxManifest.xml" $text -Encoding utf8
 
@@ -27,12 +29,29 @@ if (-not $Try) { return }
 
 $signed = Join-Path (Resolve-Path $Out) 'Tidy-try.msix'
 Copy-Item $package $signed
-$cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=Tidy Test' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
+$id = ([xml]$text).Package.Identity
+$cert = New-SelfSignedCertificate -Type Custom -Subject $id.Publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
 Export-Certificate -Cert $cert -FilePath "$box/try.cer" | Out-Null
 Import-Certificate -FilePath "$box/try.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 & "$kit\signtool.exe" sign /fd SHA256 /sha1 $cert.Thumbprint $signed | Out-Null
+if ($Certify) {
+  # it puts the app on by itself, and takes it off again
+  $report = Join-Path (Resolve-Path $Out) 'certification.xml'
+  $check = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
+  $PSNativeCommandUseErrorActionPreference = $false
+  & $check reset | Out-Null
+  & $check test -appxpackagepath $signed -reportoutputpath $report | Out-Null
+  $PSNativeCommandUseErrorActionPreference = $true
+  if (-not (Test-Path $report)) { throw 'The certification kit never wrote its report' }
+  $r = [xml](Get-Content $report -Raw)
+  "Microsoft's checks: $($r.REPORT.OVERALL_RESULT)"
+  foreach ($t in $r.SelectNodes('//TEST')) {
+    $result = $t.SelectSingleNode('RESULT').InnerText.Trim()
+    if ($result -eq 'PASS') { "  ok   $($t.NAME)" } else { "  $result $($t.NAME): $(($t.SelectNodes('MESSAGES/MESSAGE') | ForEach-Object { $_.TEXT }) -join ' | ')" }
+  }
+}
 Add-AppxPackage $signed
 Remove-Item $signed
-$it = Get-AppxPackage BenGordon.Tidy
+$it = Get-AppxPackage $id.Name
 "Installed $($it.PackageFullName)"
 Start-Process "shell:AppsFolder\$($it.PackageFamilyName)!Tidy"

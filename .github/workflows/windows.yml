@@ -30,6 +30,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: Screens, path: pictures }
+      - name: The Store pictures
+        if: always()
+        run: dotnet run --project src/Tidy -f net10.0 --no-build -- store-pictures store
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: Store pictures, path: store-pictures }
   app:
     runs-on: windows-latest
     timeout-minutes: 15
@@ -42,17 +48,27 @@ jobs:
       - name: Use it like a person
         shell: pwsh
         run: .github/try.ps1 -App app/Tidy.exe -Pictures on-windows
-      - name: The Store package
-        if: always()
-        shell: pwsh
-        run: |
-          package/make.ps1 -App app -Out store -Try
-          .github/look.ps1 on-windows/from-the-store-package.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Tidy
           path: |
             app/Tidy.exe
-            store/Tidy.msix
             on-windows
+  store:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - name: The app
+        run: dotnet publish src/Tidy -c Release -f net10.0-windows10.0.19041.0 -r win-x64 -o app
+      - name: The Store package
+        shell: pwsh
+        run: |
+          package/make.ps1 -App app -Out store -Try -Certify
+          .github/look.ps1 store/from-the-store-package.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: Store, path: store }

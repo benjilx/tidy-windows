@@ -96,8 +96,11 @@ public sealed class NoticeWindow : Window
             try
             {
                 using var s = File.OpenRead(f);
-                var picture = Bitmap.DecodeToWidth(s, 160);
-                return new Border { Width = 72, Height = 48, CornerRadius = new(4), ClipToBounds = true, Margin = new(0, 0, 12, 0), Child = new Image { Source = picture, Stretch = Stretch.UniformToFill } };
+                var picture = Bitmap.DecodeToWidth(s, 288);
+                // most screenshots are as white as the note, so the picture gets an edge
+                var image = new Border { CornerRadius = new(4), ClipToBounds = true, Child = new Image { Source = picture, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top } };
+                var edge = new Border { CornerRadius = new(4), BorderThickness = new(1) }.Themed(Border.BorderBrushProperty, "Edge");
+                return new Panel { Width = 72, Height = 48, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 2, 12, 0), Children = { image, edge } };
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException) { }
         }

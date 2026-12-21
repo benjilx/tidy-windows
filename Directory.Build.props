@@ -4,7 +4,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <InvariantGlobalization>false</InvariantGlobalization>
-    <Version>0.1.0</Version>
+    <!-- the Store never takes a version that starts with 0 -->
+    <Version>1.0.0</Version>
     <Copyright>Copyright © 2026 Ben Gordon</Copyright>
     <!-- On a Mac, build outside the Desktop so iCloud never syncs build files. -->
     <ArtifactsPath Condition="'$(OS)' != 'Windows_NT'">$(HOME)/Library/Caches/tidy-windows-build/artifacts</ArtifactsPath>

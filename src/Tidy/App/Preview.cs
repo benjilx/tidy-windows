@@ -14,7 +14,7 @@ using Tidy.UI;
 namespace Tidy.App;
 
 /// Draws every screen to pictures on a made-up PC, and clicks through them, on any computer:
-///   dotnet run -f net10.0 -- <folder for the pictures> [light | dark]
+///   dotnet run -f net10.0 -- <folder for the pictures> [light | dark | store]
 static class Preview
 {
     sealed class NoPages : IPageReader
@@ -33,7 +33,7 @@ static class Preview
         Directory.CreateDirectory(_out);
         AppBuilder.Configure<TidyApplication>().UseSkia().WithInterFont()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
-        var all = All(args.ElementAtOrDefault(1) switch { "light" => [ThemeVariant.Light], "dark" => [ThemeVariant.Dark], _ => [ThemeVariant.Light, ThemeVariant.Dark] });
+        var all = args.ElementAtOrDefault(1) == "store" ? StorePictures.All(_out) : All(args.ElementAtOrDefault(1) switch { "light" => [ThemeVariant.Light], "dark" => [ThemeVariant.Dark], _ => [ThemeVariant.Light, ThemeVariant.Dark] });
         while (!all.IsCompleted) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(5); }
         all.GetAwaiter().GetResult();
         Console.WriteLine(_failed == 0 ? "All good" : $"{_failed} failed");
@@ -42,7 +42,7 @@ static class Preview
 
     static void Check(string what, bool ok) { Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {what}"); if (!ok) _failed++; }
 
-    static AppState Pc(string name, bool welcomed = true)
+    internal static AppState Pc(string name, bool welcomed = true)
     {
         var pc = Path.Combine(Path.GetTempPath(), "tidy-preview", name);
         if (Directory.Exists(pc)) Directory.Delete(pc, recursive: true);
@@ -73,13 +73,13 @@ static class Preview
         w.CaptureRenderedFrame()?.Save(Path.Combine(_out, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     }
 
-    static T Find<T>(Visual root, Func<T, bool> which) where T : Visual => root.GetVisualDescendants().OfType<T>().First(which);
+    internal static T Find<T>(Visual root, Func<T, bool> which) where T : Visual => root.GetVisualDescendants().OfType<T>().First(which);
     static CheckBox Box(Visual root, string file) => Find<CheckBox>(root, b => Avalonia.Automation.AutomationProperties.GetName(b) == file);
     static bool Says(Visual root, string text) => root.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.Contains(text) == true);
-    static Button Named(Visual root, string text) => Find<Button>(root, b => b.IsEffectivelyVisible && (b.Content as string == text || b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == text)));
+    internal static Button Named(Visual root, string text) => Find<Button>(root, b => b.IsEffectivelyVisible && (b.Content as string == text || b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == text)));
 
     /// A real click with the pointer in the middle of a control, so anything covering it shows up.
-    static async Task Click(Window w, Visual c)
+    internal static async Task Click(Window w, Visual c)
     {
         await Task.Delay(30); Dispatcher.UIThread.RunJobs();
         var p = c.TranslatePoint(new(c.Bounds.Width / 2, c.Bounds.Height / 2), w)!.Value;
@@ -88,9 +88,9 @@ static class Preview
         await Task.Delay(30); Dispatcher.UIThread.RunJobs();
     }
 
-    static FolderPage Page(Window w) => Find<FolderPage>(w, _ => true);
+    internal static FolderPage Page(Window w) => Find<FolderPage>(w, _ => true);
     /// The page's work is done and its new screen is drawn, however slow this computer is.
-    static async Task Settled(Window w) { await Page(w).Work; await Task.Delay(30); Dispatcher.UIThread.RunJobs(); }
+    internal static async Task Settled(Window w) { await Page(w).Work; await Task.Delay(30); Dispatcher.UIThread.RunJobs(); }
 
     static async Task All(ThemeVariant[] themes)
     {
