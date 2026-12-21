@@ -21,7 +21,7 @@ public sealed class FolderPage : UserControl
     readonly ProgressBar _bar = new() { Height = 3, MinHeight = 3, Opacity = 0, Margin = new(0, 14, 0, 0), HorizontalAlignment = HorizontalAlignment.Stretch };
     readonly ContentControl _rest = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     readonly Dictionary<string, (Button Tile, TextBlock Count)> _tiles = [];
-    readonly ContentControl _list = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
+    ContentControl _list = new();
     PilesAndList? _both;
     CleanupPlan? _plan;
     string _picked = "";
@@ -29,7 +29,16 @@ public sealed class FolderPage : UserControl
 
     public string Root { get; }
     /// For the preview pictures and tests: the look or the tidy that's under way.
-    public Task Work { get; private set; } = Task.CompletedTask;
+    public Task Work { get => _work; private set { _work = value; _ = Note(value); } }
+    Task _work = Task.CompletedTask;
+
+    /// Nothing waits for the work in the real app, so anything unexpected goes in the problems log
+    /// instead of vanishing.
+    static async Task Note(Task work)
+    {
+        try { await work; }
+        catch (Exception e) { FileProblem.Log?.Invoke($"window | {e.GetType().Name} | {e.Message} | {e.StackTrace?.ReplaceLineEndings(" ")}"); }
+    }
 
     public FolderPage(AppState state, string root)
     {
@@ -50,17 +59,27 @@ public sealed class FolderPage : UserControl
     async Task LookNow()
     {
         _busy = true;
-        _title.Text = _name;
-        _line.Text = "Looking through your files…";
-        _actions.Children.Clear();
-        Progress(null);
-        try { _plan = new(await _state.Scan(Root)); ShowPlan(); }
+        _actions.IsHitTestVisible = false;
+        try
+        {
+            var scan = _state.Scan(Root);
+            // most looks are over before you'd notice, so only a slow one says so
+            if (await Task.WhenAny(scan, Task.Delay(250)) != scan)
+            {
+                _title.Text = _name;
+                _line.Text = "Looking through your files…";
+                _actions.Children.Clear();
+                Progress(null);
+            }
+            _plan = new(await scan);
+            ShowPlan();
+        }
         catch (Exception e) when (FileProblem.IsExpected(e))
         {
             _line.Text = "";
             _rest.Content = Empty("Tidy can’t read this folder", e.Message);
         }
-        finally { _busy = false; Progress(0); }
+        finally { _busy = false; _actions.IsHitTestVisible = true; Progress(0); }
     }
 
     /// null: working, no telling how long. 0: hidden.
@@ -75,6 +94,7 @@ public sealed class FolderPage : UserControl
 
     void ShowPlan()
     {
+        _title.Text = _name;
         _tiles.Clear();
         _picked = "";
         if (_plan is null || (_plan.IsEmpty && !_plan.Scan.Flagged.Any()))
@@ -92,6 +112,8 @@ public sealed class FolderPage : UserControl
         // every folder a file could still go to. One with nothing in it stays hidden, so a file you take
         // out of the Recycle Bin pile always has a folder to show up in
         foreach (var c in Categories.All.Where(c => _plan.Scan.Items.Any(i => i.Category == c))) tiles.Children.Add(Tile(c.FolderName(), new FolderArt(c.ToString(), 52)));
+        // a new one every time: the last look's page still holds the old one
+        _list = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
         _rest.Content = _both = new PilesAndList(tiles, _list);
         Count();
         Pick(_tiles.First(t => t.Value.Tile.IsVisible).Key);
@@ -261,6 +283,7 @@ public sealed class FolderPage : UserControl
 
     async Task Undo(Run run)
     {
+        if (_busy) return;
         _busy = true;
         _actions.Children.Clear();
         _line.Text = "Putting everything back…";

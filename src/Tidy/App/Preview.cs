@@ -173,6 +173,23 @@ static class Preview
             await Shot(w, $"{t}-8c-laptop-scrolled");
             w.Close();
 
+            // the page's own Undo, then looking at the same folder again and again
+            w = new MainWindow(s);
+            w.Show();
+            await Page(w).Work;
+            before = Snapshot(d);
+            await Click(w, Named(w, "Tidy Downloads"));
+            await Page(w).Work;
+            await Click(w, Named(w, "Undo"));
+            await Page(w).Work;
+            Check("Undo on the page puts everything back too", before.SequenceEqual(Snapshot(d)));
+            Check("and shows the files again", Says(w, "20 files to sort") && Says(w, "Obsidian-1.7.7.exe") && !Says(w, "Looking") && !Says(w, "are tidy"));
+            for (var i = 0; i < 2; i++) { await Click(w, Named(w, "Downloads")); await Page(w).Work; }
+            Check("so does clicking Downloads again", Says(w, "20 files to sort") && Says(w, "Obsidian-1.7.7.exe") && !Says(w, "Looking"));
+            await Shot(w, $"{t}-8d-looked-again");
+            w.Close();
+            Check("nothing went wrong behind the scenes", !File.Exists(Path.Combine(s.Places.Support, "problems.log")));
+
             // an empty folder, one with a problem, and the notes in the corner
             s = Pc("empty-" + t);
             foreach (var f in Directory.GetFiles(s.Places.Downloads)) File.Delete(f);

@@ -64,6 +64,9 @@ Check 'the duplicate is in the Recycle Bin' (-not (Test-Path "$down\resume (1).p
 Check 'the shortcut stayed' (Test-Path "$down\Steam.lnk")
 Press 'Undo'
 Check 'Undo puts everything back' (Until 10 { ((Get-ChildItem $down -Recurse -Name | Sort-Object) -join '|') -eq $before })
+Check 'and shows them again' (Until 10 { Find 'resume (1).pdf' })
+Press 'Downloads'
+Check 'so does clicking Downloads again' (Until 10 { (Find 'resume (1).pdf') -and -not (Find "Looking through your files$([char]0x2026)") })
 Look '4-undone'
 
 Start-Process $App; Start-Sleep 4
@@ -97,8 +100,11 @@ Check 'closing the window keeps it by the clock while a switch is on' (-not $p.H
 if (-not $p.HasExited) { Stop-Process $p -Force; $p.WaitForExit() }
 
 Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize AppsUseLightTheme 0
-Open; Press 'Downloads'; Look '10-dark'
+Open; Press 'Downloads'; Check 'and in dark mode' (Until 10 { Find 'resume (1).pdf' }); Look '10-dark'
 Stop-Process $p -Force; $p.WaitForExit()
 Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize AppsUseLightTheme 1
+$log = "$env:LOCALAPPDATA\Tidy\problems.log"
+if (Test-Path $log) { Get-Content $log | ForEach-Object { "  $_" } }
+Check 'nothing went wrong behind the scenes' (-not (Test-Path $log))
 if ($failed) { throw "$failed failed" }
 'All good'

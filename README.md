@@ -12,7 +12,7 @@ Sorts your Desktop and Downloads into folders in one click. Version 0.1.0, not r
 
 ## Not here yet
 
-An installer or Store package, updates, right-click in File Explorer, Vacuum Seal, One PDF, Storage, Keep or Trash, Swish. Tidy Notes and Finder tags are Mac only.
+The Microsoft Store page (the package is ready, the account isn't), right-click in File Explorer, Vacuum Seal, One PDF, Storage, Keep or Trash, Swish. Tidy Notes and Finder tags are Mac only.
 
 ## Where things are
 
@@ -22,7 +22,8 @@ An installer or Store package, updates, right-click in File Explorer, Vacuum Sea
 | `src/Tidy` | The app. `Platform` is the part that talks to Windows, `UI` is the screens. |
 | `tests/Tidy.Core.Tests` | The rules' tests. Run anywhere. |
 | `tests/Tidy.Windows.Tests` | The real Recycle Bin, text reader, and registry. Run on Windows only. |
-| `.github/workflows/windows.yml` | Builds, tests, and opens the app on a real Windows PC, and keeps the app and a picture. |
+| `package` | The Microsoft Store package, its icons, and a draft of the listing. |
+| `.github` | Runs on GitHub's Windows PC on every push: the tests, `try.ps1` (uses the app like a person), and the Store package. Keeps the app and pictures. |
 
 ## Commands
 

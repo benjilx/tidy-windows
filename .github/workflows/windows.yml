@@ -1,6 +1,8 @@
 # Checks Tidy on a real Windows PC, uses it there like a person, and keeps the app, the Store package, and pictures.
 name: Windows
-on: [push, workflow_dispatch]
+on:
+  push: { paths-ignore: ['**.md'] }
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
