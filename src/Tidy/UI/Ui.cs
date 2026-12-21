@@ -75,7 +75,8 @@ static class Ui
         var side = right ?? new Panel();
         side.VerticalAlignment = VerticalAlignment.Center;
         side.Margin = side.Margin + new Thickness(16, 0, 0, 0);
-        AutomationProperties.SetName(side, title);
+        // a screen reader says what the button does and to what
+        AutomationProperties.SetName(side, side is Button { Content: string does } and not ToggleSwitch ? $"{does}, {title}" : title);
         Control lead = icon is null ? new Panel() : new Icon(icon, 20) { Margin = new(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center };
         var g = Columns("Auto,*,Auto", lead, words, side);
         g.Margin = new(16, 12);

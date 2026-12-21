@@ -108,8 +108,7 @@ public sealed class NoticeWindow : Window
     {
         if (_notice.Run is not { } run) return;
         _leave.Stop();
-        var rep = await _state.Undo(run);
-        _notice = rep.Clean ? new("Put back the way it was") : new(rep.Restored > 0 ? "Put back what Tidy could" : "Tidy couldn’t put it back", Detail: rep.Problems.FirstOrDefault() ?? $"{rep.ByHand[0]} is in the Recycle Bin. Restore it from there.");
+        _notice = AppState.After(await _state.Undo(run));
         Fill();
         _leave.Start();
     }

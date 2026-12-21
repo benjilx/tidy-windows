@@ -288,8 +288,10 @@ public sealed class FolderPage : UserControl
         _actions.Children.Clear();
         _line.Text = "Putting everything back…";
         Progress(null);
-        try { await _state.Undo(run); }
+        UndoReport back;
+        try { back = await _state.Undo(run); }
         finally { _busy = false; }
         await LookNow();
+        if (!back.Clean) _state.Tell(AppState.After(back));
     }
 }

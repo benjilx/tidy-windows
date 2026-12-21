@@ -57,6 +57,17 @@ public sealed class History
         Changed?.Invoke();
     }
 
+    /// The runs to undo together, oldest first. A file that got another name since goes back through every
+    /// name, so undoing the first one gives you the file you started with.
+    public IReadOnlyList<Run> Chain(Run run)
+    {
+        var chain = new List<Run> { run };
+        foreach (var later in Runs.TakeWhile(r => r.Id != run.Id).Reverse())
+            if (!later.Undone && chain[^1].Ops is [{ Op: OpKind.Rename, To: { } now }] && later.Ops is [{ Op: OpKind.Rename } next]
+                && later.Root == run.Root && Safety.PathComparer.Equals(next.From, now)) chain.Add(later);
+        return chain;
+    }
+
     public void MarkUndone(Guid id)
     {
         lock (_lock)

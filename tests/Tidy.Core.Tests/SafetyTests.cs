@@ -89,6 +89,35 @@ public class SafetyTests
         Assert.Equal(["stripe-invoice.pdf"], Directory.GetFiles(f.Root).Select(Path.GetFileName));
     }
 
+    [Fact]
+    public void UndoingTheFirstNameTakesOffTheLaterOnesToo()
+    {
+        using var f = new Folder();
+        f.Put("Screenshot 1.png"); f.Put("other.png");
+        var h = new History(Path.Combine(f.Base, "log"));
+        Run Name(string from, string to) { var r = new Run(RunKind.ScreenshotName, to, f.Root, [f.Mover.Rename(f.P(from), to)]); h.Add(r); return r; }
+        var first = Name("Screenshot 1.png", "weekly-sync.png");
+        Name("other.png", "something-else.png");
+        var mine = Name("weekly-sync.png", "Team notes.png");
+        Assert.Equal([first.Id, mine.Id], h.Chain(first).Select(r => r.Id));
+        Assert.Equal([mine.Id], h.Chain(mine).Select(r => r.Id));
+        Assert.True(Undo.Reverse([.. h.Chain(first).SelectMany(r => r.Ops)], f.Root, f.Bin).Clean);
+        Assert.True(f.Has("Screenshot 1.png") && f.Has("something-else.png") && !f.Has("weekly-sync.png") && !f.Has("Team notes.png"));
+    }
+
+    [Fact]
+    public void UndoSaysWhyNot()
+    {
+        using var f = new Folder();
+        f.Put("a.pdf"); f.Put("b.pdf");
+        Operation a = f.Mover.Rename(f.P("a.pdf"), "lease.pdf"), b = f.Mover.Rename(f.P("b.pdf"), "taxes.pdf");
+        File.Move(f.P("lease.pdf"), f.P("mine.pdf"));
+        Assert.Null(Undo.Reverse([b], f.Root, f.Bin).Why);
+        Assert.Equal("lease.pdf was moved or renamed since, so it stays where it is", Undo.Reverse([a], f.Root, f.Bin).Why);
+        Assert.Equal("a.pdf is in the Recycle Bin. Restore it from there", Undo.Reverse([new(OpKind.Bin, f.P("a.pdf"))], f.Root, f.Bin).Why);
+        Assert.Equal("2 files couldn’t be put back", Undo.Reverse([a, new(OpKind.Bin, f.P("a.pdf"))], f.Root, f.Bin).Why);
+    }
+
     /// history.json could be edited by another app: Undo never moves anything from or to outside the run's folder.
     [Fact]
     public void UndoNeverTrustsAPath()

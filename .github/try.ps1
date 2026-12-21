@@ -91,6 +91,9 @@ Check 'a new download is sorted' (Until 60 { Test-Path "$down\Audio\new-song.mp3
 Start-Sleep 1; Look '8-sorted-note'
 Check 'files that were already there stay put' (Test-Path "$down\Harbor Studio lease.pdf")
 Press 'Recent'; Look '9-recent'
+$named = Get-Content "$env:LOCALAPPDATA\Tidy\history.json" -Raw | ConvertFrom-Json | Where-Object Kind -eq 'ScreenshotName' | Select-Object -First 1
+Press "Undo, $($named.Title)"
+Check 'undoing the first name brings the first file back' (Until 10 { (Test-Path "$shots\Screenshot $when.png") -and -not (Test-Path "$shots\Team sync notes*.png") })
 
 $more = $A::RootElement.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $A::NameProperty, 'Show Hidden Icons'))
 if ($more) { $more.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 1; Look '9b-by-the-clock'; $more.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }

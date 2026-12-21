@@ -41,6 +41,10 @@ public sealed class AppState
         _auto.Sorted += run => { History.Add(run); Say(new(run.Title, run)); };
     }
 
+    /// What came of an Undo: said even with the notes switched off, since you just asked for it.
+    public static Notice After(UndoReport u) => u.Why is not { } why ? new("Put back the way it was") : new(u.Restored > 0 ? "Put back what Tidy could" : "Tidy couldn’t put it back", Detail: why);
+    public void Tell(Notice n) => Said?.Invoke(n);
+
     void Say(Notice n) { if (Settings.ShowNotices) Dispatcher.UIThread.Post(() => Said?.Invoke(n)); }
 
     async Task<T> OneAtATime<T>(Func<Task<T>> work)
@@ -126,10 +130,12 @@ public sealed class AppState
     {
         var rep = await OneAtATime(() =>
         {
-            var u = Tidy.Core.Undo.Reverse(run.Ops, run.Root, Bin);
-            _auto.Ignore(run.Ops.Where(o => o.Op != OpKind.MakeFolder).Select(o => o.From));
+            var chain = History.Chain(run);
+            var ops = chain.SelectMany(r => r.Ops).ToList();
+            var u = Tidy.Core.Undo.Reverse(ops, run.Root, Bin);
+            _auto.Ignore(ops.Where(o => o.Op != OpKind.MakeFolder).Select(o => o.From));
             // some of it couldn't come back: keep Undo on offer only when none of it did
-            if (u.Restored > 0 || u.Clean) History.MarkUndone(run.Id);
+            if (u.Restored > 0 || u.Clean) foreach (var r in chain) History.MarkUndone(r.Id);
             return Task.FromResult(u);
         });
         return rep;

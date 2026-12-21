@@ -14,6 +14,8 @@ public sealed class RecentPage : UserControl
 {
     readonly AppState _state;
     readonly ContentControl _list = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Top };
+    /// Why an Undo didn't bring everything back, said right where you clicked.
+    readonly Dictionary<Guid, string> _why = [];
 
     public RecentPage(AppState state)
     {
@@ -38,9 +40,9 @@ public sealed class RecentPage : UserControl
     Control Row(Run run)
     {
         Control right = run.Undone ? Ui.Text("Undone", "small soft") : new Button { Content = "Undo" };
-        if (right is Button b) Ui.Wire(b, async () => { b.IsEnabled = false; await _state.Undo(run); Fill(); }, "");
+        if (right is Button b) Ui.Wire(b, async () => { b.IsEnabled = false; if ((await _state.Undo(run)).Why is { } why) _why[run.Id] = why; Fill(); }, "");
         var icon = run.Kind switch { RunKind.Cleanup => "Check", RunKind.AutoSort => "Downloads", RunKind.ScreenshotName => nameof(Category.Screenshots), _ => "Rename" };
-        return Ui.Setting(icon, run.Title, Fmt.Ago(run.Date), right);
+        return Ui.Setting(icon, run.Title, _why.GetValueOrDefault(run.Id) ?? Fmt.Ago(run.Date), right);
     }
 }
 

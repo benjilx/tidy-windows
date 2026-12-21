@@ -93,10 +93,19 @@ public sealed class Mover(string root, IRecycleBin bin)
 public sealed class UndoReport
 {
     public int Restored { get; internal set; }
-    /// Files Windows can still restore, but Tidy can't find (the bin was emptied, or it never said where they went).
+    /// Files in the Recycle Bin that Tidy can't find there, because Windows never said where they went.
     public List<string> ByHand { get; } = [];
     public List<string> Problems { get; } = [];
     public bool Clean => ByHand.Count == 0 && Problems.Count == 0;
+    /// Why something didn't come back, in one line. null when everything did.
+    public string? Why => (Problems.Count, ByHand.Count) switch
+    {
+        (0, 0) => null,
+        (1, 0) => Problems[0],
+        (0, 1) => $"{ByHand[0]} is in the Recycle Bin. Restore it from there",
+        (0, var n) => $"{n:N0} files are in the Recycle Bin. Restore them from there",
+        var (p, n) => $"{p + n:N0} files couldn’t be put back",
+    };
 }
 
 public static class Undo
@@ -120,7 +129,7 @@ public static class Undo
             if (op.To is null) { rep.ByHand.Add(name); continue; }
             if (!Safety.Exists(op.To))
             {
-                if (op.Op == OpKind.Bin) rep.ByHand.Add(name); else rep.Problems.Add($"{Path.GetFileName(op.To)} was moved again, so it stays where it is");
+                rep.Problems.Add(op.Op == OpKind.Bin ? $"{name} isn’t in the Recycle Bin anymore" : $"{Path.GetFileName(op.To)} was moved or renamed since, so it stays where it is");
                 continue;
             }
             try

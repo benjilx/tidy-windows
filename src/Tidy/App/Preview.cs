@@ -202,6 +202,7 @@ static class Preview
             var shot = Path.Combine(s.Places.Screenshots, "weekly-sync-summary 2026-12-20 094122.png");
             File.Copy(Path.Combine(_out, $"{t}-2-downloads.png"), shot, overwrite: true);
             var run = new Run(RunKind.ScreenshotName, "x", s.Places.Screenshots, [new(OpKind.Rename, Path.Combine(s.Places.Screenshots, "Screenshot 2026-12-20 094122.png"), shot)]);
+            s.History.Add(run with { Title = "Screenshot 2026-12-20 094122.png → weekly-sync-summary 2026-12-20 094122.png" });
             var n = new NoticeWindow(s, new(Path.GetFileNameWithoutExtension(shot), run, shot, "Was Screenshot 2026-12-20 094122"));
             n.Show();
             await Shot(n, $"{t}-note-1-named");
@@ -212,6 +213,23 @@ static class Preview
             for (var i = 0; i < 100 && !Says(n, "Named by you"); i++) await Task.Delay(20);
             Check("your own name is kept", File.Exists(Path.Combine(s.Places.Screenshots, "Team sync notes.png")));
             n.Close();
+
+            // undoing the first of two names, and a file that isn't there anymore
+            w = new MainWindow(s);
+            w.Show();
+            await Click(w, Named(w, "Recent"));
+            Button Last() => w.GetVisualDescendants().OfType<Button>().Last(b => b.Content is "Undo");
+            await Click(w, Last());
+            for (var i = 0; i < 100 && !Says(w, "Undone"); i++) await Task.Delay(20);
+            Check("undoing the first name brings the first file back", File.Exists(run.Ops[0].From) && !File.Exists(Path.Combine(s.Places.Screenshots, "Team sync notes.png")));
+            Check("and both names say Undone", s.History.Runs.All(r => r.Undone));
+            s.History.Add(new(RunKind.AutoSort, "Harbor Studio lease.pdf → Documents", s.Places.Downloads, [new(OpKind.Move, Path.Combine(s.Places.Downloads, "Harbor Studio lease.pdf"), Path.Combine(s.Places.Downloads, "Documents", "Harbor Studio lease.pdf"))]));
+            for (var i = 0; i < 100 && !Says(w, "Harbor Studio"); i++) await Task.Delay(20);
+            await Click(w, Last());
+            for (var i = 0; i < 100 && !Says(w, "since"); i++) await Task.Delay(20);
+            Check("an Undo that can't happen says why", Says(w, "Harbor Studio lease.pdf was moved or renamed since, so it stays where it is"));
+            await Shot(w, $"{t}-9b-recent-why");
+            w.Close();
             n = new NoticeWindow(s, new("Tidied Downloads · 34 sorted · 5 duplicates to the Recycle Bin", run));
             n.Show();
             await Shot(n, $"{t}-note-3-tidied");
