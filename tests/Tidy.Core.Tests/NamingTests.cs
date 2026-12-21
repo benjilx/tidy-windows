@@ -151,6 +151,37 @@ public class AutomaticTests
     }
 
     [Fact]
+    public async Task TheFirstScreenshotEverIsNamedToo()
+    {
+        using var r = new Rig(shots: false);
+        // Windows only makes the Screenshots folder when you take one
+        Directory.Delete(r.Shots);
+        r.Auto.Set(new(true, false, false, TimeSpan.FromSeconds(30)));
+        await r.Pass(3);
+        var name = $"Screenshot {r.Now:yyyy-MM-dd HHmmss}.png";
+        r.Pages.Says[name] = ["Weekly sync summary"];
+        Directory.CreateDirectory(r.Shots);
+        File.WriteAllText(Path.Combine(r.Shots, name), "png");
+        await r.Pass(4);
+        Assert.StartsWith("weekly-sync-summary", Path.GetFileName(Assert.Single(Directory.GetFiles(r.Shots))));
+    }
+
+    [Fact]
+    public void AFolderThatCantBeReadYetHasNoNewFiles()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        using var f = new Folder();
+        f.Put("old.pdf");
+        File.SetUnixFileMode(f.Root, UnixFileMode.None);
+        var a = new Arrivals(f.Root, TimeSpan.Zero);
+        File.SetUnixFileMode(f.Root, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        var now = DateTime.Now;
+        Assert.Empty(Enumerable.Range(0, 4).SelectMany(i => a.Look(now.AddSeconds(i))));
+        f.Put("new.pdf");
+        Assert.Equal("new.pdf", Path.GetFileName(Assert.Single(Enumerable.Range(4, 4).SelectMany(i => a.Look(now.AddSeconds(i))).ToList())));
+    }
+
+    [Fact]
     public async Task NewDownloadsAreNamedThenSorted()
     {
         using var r = new Rig();

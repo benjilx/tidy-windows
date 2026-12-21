@@ -43,15 +43,25 @@ public sealed class Arrivals
     static readonly string[] Partials = [".part", ".crdownload", ".download", ".partial"];
     readonly string _root;
     readonly TimeSpan _settle;
-    readonly HashSet<string> _known;
-    readonly HashSet<string> _seen;
+    readonly HashSet<string> _known = new(Safety.PathComparer);
+    readonly HashSet<string> _seen = [];
+    bool _started;
     readonly Dictionary<string, Waiting> _waiting = new(Safety.PathComparer);
 
     public Arrivals(string root, TimeSpan settle)
     {
         (_root, _settle) = (root, settle);
-        _known = Names();
-        _seen = [.. _known.Where(n => !Rules.PartialExts.Contains(Rules.SplitExt(n).Ext)).Select(n => FileIdentity.Of(Path.Combine(root, n))).OfType<string>()];
+        Start();
+    }
+
+    /// Everything that's here already is yours. If the folder can't be read yet, this waits until it can,
+    /// so old files are never mistaken for new ones.
+    void Start()
+    {
+        if (Names() is not { } names) return;
+        _known.UnionWith(names);
+        _seen.UnionWith(names.Where(n => !Rules.PartialExts.Contains(Rules.SplitExt(n).Ext)).Select(n => FileIdentity.Of(Path.Combine(_root, n))).OfType<string>());
+        _started = true;
     }
 
     public bool IsWaiting => _waiting.Count > 0;
@@ -64,16 +74,20 @@ public sealed class Arrivals
         _known.Add(Path.GetFileName(path));
     }
 
-    HashSet<string> Names()
+    /// null when the folder can't be read. A folder that isn't there has nothing in it: Windows only makes
+    /// Screenshots when you take your first one.
+    HashSet<string>? Names()
     {
         try { return new(Directory.EnumerateFiles(_root).Select(p => Path.GetFileName(p)!), Safety.PathComparer); }
-        catch (Exception e) when (FileProblem.IsExpected(e)) { return new(_known ?? [], Safety.PathComparer); }
+        catch (DirectoryNotFoundException) { return new(Safety.PathComparer); }
+        catch (Exception e) when (FileProblem.IsExpected(e)) { return null; }
     }
 
     /// Files that finished since the last look, by path.
     public List<string> Look(DateTime now)
     {
-        var names = Names();
+        if (!_started) { Start(); return []; }
+        if (Names() is not { } names) return [];
         foreach (var n in names.Where(n => !_known.Contains(n))) _waiting.TryAdd(n, new(now, -1, now));
         _known.Clear();
         _known.UnionWith(names);
@@ -125,7 +139,7 @@ public sealed class Automatic(string downloads, string screenshots, IPageReader 
         var watch = o.RenameDownloads || o.SortDownloads;
         _newDownloads = !watch ? null : _newDownloads ?? new(downloads, TimeSpan.FromSeconds(2));
         // screenshots are saved in one go, so they settle faster
-        _newShots = !o.NameScreenshots || !Directory.Exists(screenshots) ? null : _newShots ?? new(screenshots, TimeSpan.FromSeconds(0.4));
+        _newShots = !o.NameScreenshots ? null : _newShots ?? new(screenshots, TimeSpan.FromSeconds(0.4));
         if (!o.SortDownloads) _toSort.Clear();
         Options = o;
     }

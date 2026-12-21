@@ -71,17 +71,26 @@ Check 'opening it again keeps one Tidy' (@(Get-Process Tidy).Count -eq 1)
 
 Press 'Settings'; Look '5-settings'
 Press 'Name screenshots'; Press 'Sort new downloads'; Start-Sleep 2; Look '6-switched-on'
+# like a PC that has never taken a screenshot: Windows makes the folder with the first one
+$when = Get-Date -Format 'yyyy-MM-dd HHmmss'
 New-Item -ItemType Directory $shots -Force | Out-Null
-Copy-Item $words "$shots\Screenshot 2026-12-20 094122.png"
+Copy-Item $words "$shots\Screenshot $when.png"
 Check 'a new screenshot gets a name from its words' (Until 25 { Test-Path "$shots\weekly-sync-summary*.png" })
 Start-Sleep 1; Look '7-named-note'
-Check 'the note offers your own name' ($null -ne (Find 'Name it myself'))
+Press 'Name it myself'; Look '7b-naming'
+$box = Find 'New name'; $value = $null
+if ($box -and $box.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$value)) { $value.SetValue('Team sync notes') }
+Press 'Save'
+Check 'your own name wins' (Until 10 { Test-Path "$shots\Team sync notes*.png" })
 "  Screenshots: $((Get-ChildItem $shots -Name) -join ', ')"
 Set-Content "$down\new-song.mp3" 'x'
 Check 'a new download is sorted' (Until 60 { Test-Path "$down\Audio\new-song.mp3" })
 Start-Sleep 1; Look '8-sorted-note'
 Check 'files that were already there stay put' (Test-Path "$down\Harbor Studio lease.pdf")
 Press 'Recent'; Look '9-recent'
+
+$more = $A::RootElement.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $A::NameProperty, 'Show Hidden Icons'))
+if ($more) { $more.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 1; Look '9b-by-the-clock'; $more.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
 
 $p.CloseMainWindow() | Out-Null; Start-Sleep 3; $p.Refresh()
 Check 'closing the window keeps it by the clock while a switch is on' (-not $p.HasExited)
