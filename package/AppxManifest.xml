@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Name, Publisher, PublisherDisplayName, and Properties/DisplayName come from Partner Center and have to match it exactly. make.ps1 fills in the version. -->
+<!-- Name, Publisher, PublisherDisplayName, and Properties/DisplayName come from Partner Center and have to match it exactly. make.ps1 fills in the version and the kind of PC (x64, arm64, or x86). -->
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"

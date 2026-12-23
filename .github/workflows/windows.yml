@@ -1,7 +1,8 @@
-# Checks Tidy on a real Windows PC, uses it there like a person, and keeps the app, the Store package, and pictures.
+# Checks Tidy on real Windows PCs, uses it there like a person, and keeps the app, the Store packages, and pictures.
+# windows-2022 is the Windows 10 family, windows-2025 the Windows 11 family, windows-11-arm a Windows 11 Arm PC.
 name: Windows
 on:
-  push: { paths-ignore: ['**.md', 'package/pictures/**', 'package/*.png', 'package/privacy.html', .gitignore] }
+  push: { paths-ignore: ['**.md', 'package/pictures/**', 'package/*.png', 'package/privacy.html', .gitignore, LICENSE] }
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,12 +14,20 @@ env:
   DOTNET_NOLOGO: 1
 jobs:
   parts:
-    runs-on: windows-latest
-    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025, windows-11-arm]
+    name: Parts on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
+      - name: Which Windows
+        shell: pwsh
+        run: '"$((Get-CimInstance Win32_OperatingSystem).Caption), build $([Environment]::OSVersion.Version.Build), $env:PROCESSOR_ARCHITECTURE"'
       - name: The rules
         run: dotnet test tests/Tidy.Core.Tests
       - name: The Windows parts
@@ -29,46 +38,63 @@ jobs:
         run: dotnet run --project src/Tidy -f net10.0 -- pictures
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: Screens, path: pictures }
+        with: { name: 'Screens, ${{ matrix.os }}', path: pictures }
       - name: The Store pictures
-        if: always()
+        if: always() && matrix.os == 'windows-2025'
         run: dotnet run --project src/Tidy -f net10.0 --no-build -- store-pictures store
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.os == 'windows-2025'
         with: { name: Store pictures, path: store-pictures }
   app:
-    runs-on: windows-latest
-    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, pc: x64 }
+          - { os: windows-2025, pc: x64 }
+          - { os: windows-2025, pc: x86 }
+          - { os: windows-11-arm, pc: arm64 }
+    name: App, ${{ matrix.pc }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
       - name: The app
-        run: dotnet publish src/Tidy -c Release -f net10.0-windows10.0.19041.0 -r win-x64 -o app
+        run: dotnet publish src/Tidy -c Release -f net10.0-windows10.0.19041.0 -r win-${{ matrix.pc }} -o app
       - name: Use it like a person
         shell: pwsh
         run: .github/try.ps1 -App app/Tidy.exe -Pictures on-windows
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Tidy
+          name: 'Tidy, ${{ matrix.pc }} on ${{ matrix.os }}'
           path: |
             app/Tidy.exe
             on-windows
   store:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, pc: x64, more: -Certify }
+          - { os: windows-2025, pc: x86 }
+          - { os: windows-11-arm, pc: arm64 }
+    name: Store package, ${{ matrix.pc }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
       - name: The app
-        run: dotnet publish src/Tidy -c Release -f net10.0-windows10.0.19041.0 -r win-x64 -o app
+        run: dotnet publish src/Tidy -c Release -f net10.0-windows10.0.19041.0 -r win-${{ matrix.pc }} -o app
       - name: The Store package
         shell: pwsh
         run: |
-          package/make.ps1 -App app -Out store -Try -Certify
+          package/make.ps1 -App app -Out store -Arch ${{ matrix.pc }} -Try ${{ matrix.more }}
           .github/look.ps1 store/from-the-store-package.png
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: Store, path: store }
+        with: { name: 'Store, ${{ matrix.pc }}', path: store }

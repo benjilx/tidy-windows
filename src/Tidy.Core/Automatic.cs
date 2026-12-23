@@ -25,7 +25,8 @@ public static class FileIdentity
         return !h.IsInvalid && GetFileInformationByHandle(h, out var i) ? $"{i.Volume:x}-{i.IndexHigh:x}{i.IndexLow:x8}" : null;
     }
 
-    [StructLayout(LayoutKind.Sequential)]
+    // Pack 4: Windows leaves no gap after Attributes. Without it the volume and half the file's number were read from the wrong place
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
     struct ByHandle { public uint Attributes; public long Created, Accessed, Written; public uint Volume, SizeHigh, SizeLow, Links, IndexHigh, IndexLow; }
 
     [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateFileW")]
