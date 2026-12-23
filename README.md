@@ -1,6 +1,8 @@
 # Tidy for Windows
 
-Sorts your Desktop and Downloads into folders in one click. Version 0.1.0, not released.
+A tidy Desktop in one click. Tidy sorts your Desktop and Downloads into folders, names screenshots by what's in them, and sends duplicates to the Recycle Bin. Everything runs on your PC, and Undo puts it all back.
+
+Get it free from the [Microsoft Store](https://apps.microsoft.com/detail/9NCNGH05XNVV), where it is listed as Tidy Here. Website: [tidy.here](https://tidy.here). This is the code for Tidy on Windows, and Tidy for Mac lives at [benjilx/tidy](https://github.com/benjilx/tidy). Free and open source under the [MIT license](LICENSE).
 
 ## What it does
 
@@ -12,7 +14,7 @@ Sorts your Desktop and Downloads into folders in one click. Version 0.1.0, not r
 
 ## Not here yet
 
-The Microsoft Store page (the package is ready, the account isn't), right-click in File Explorer, Vacuum Seal, One PDF, Storage, Keep or Trash, Swish. Tidy Notes and Finder tags are Mac only.
+Right-click in File Explorer, Vacuum Seal, One PDF, Storage, Keep or Trash, and Swish. Tidy Notes and Finder tags are Mac only.
 
 ## Where things are
 
@@ -22,16 +24,12 @@ The Microsoft Store page (the package is ready, the account isn't), right-click 
 | `src/Tidy` | The app. `Platform` is the part that talks to Windows, `UI` is the screens. |
 | `tests/Tidy.Core.Tests` | The rules' tests. Run anywhere. |
 | `tests/Tidy.Windows.Tests` | The real Recycle Bin, text reader, and registry. Run on Windows only. |
-| `package` | The Microsoft Store package, its icons, and a draft of the listing. |
+| `package` | The Microsoft Store package, its icons, and the words on the Store page. |
 | `.github` | Runs on GitHub's Windows PC on every push: the tests, `try.ps1` (uses the app like a person), and the Store package. Keeps the app and pictures. |
 
 ## Commands
 
-On this Mac, first:
-
-```bash
-export DOTNET_ROOT=$HOME/.local/dotnet PATH=$HOME/.local/dotnet:$PATH DOTNET_CLI_TELEMETRY_OPTOUT=1
-```
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download). The rules and the screens build on Windows, Mac, or Linux. The app itself builds for Windows.
 
 Test the rules:
 
