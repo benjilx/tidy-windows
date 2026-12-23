@@ -21,7 +21,7 @@ All Other App Types. No to every question. Rated 3+, Everyone. Ben ticks the IAR
 
 ## Packages
 
-`out/Tidy.msix`, from the Windows run. Only Windows 10/11 Desktop ticked. Windows 10 (version 2004) and later, desktop, 64-bit.
+From 1.0.1, three packages from the Windows run, uploaded together: `Tidy-x64.msix` (most PCs), `Tidy-arm64.msix` (Arm PCs, like Snapdragon laptops), and `Tidy-x86.msix` (32-bit PCs). Only Windows 10/11 Desktop ticked. Windows 10 (version 2004) and later, and every Windows 11. 1.0.0 was `Tidy.msix`, 64-bit only.
 
 ## Store listing, English (United States)
 
